@@ -15,6 +15,11 @@ while (guess !== secretNumber){
   const answer = await rl.question("Your guess: ");
   guess = Number(answer);
 
+  if(Number.isNaN(guess) || guess < 1 || guess > 100) {
+    console.log("Please enter a number between 1 and 100");
+    continue;
+  }
+
   if (guess < secretNumber) {
     console.log("Higher!")
   } else if (guess > secretNumber) {
