@@ -1,39 +1,58 @@
 import readline from "readline/promises";
+import chalk from "chalk";
 
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
 });
 
+class Game {
+  constructor(min = 1, max = 100) {
+    this.min = min;
+    this.max = max;
+    this.secretNumber = Math.floor(Math.random() * (max - min + 1)) + min;
+    this.attempts = 0;
+  }
+
+  isValid(guess) {
+    return !Number.isNaN(guess) && guess >= this.min && guess <= this.max;
+  }
+
+  check(guess) {
+    this.attempts++;
+    if (guess < this.secretNumber) return "higher";
+    if (guess > this.secretNumber) return "lower";
+    return "correct";
+  }
+}
+
 async function playGame() {
-  const secretNumber = Math.floor(Math.random() * 100) + 1;
-  let guess;
-  let attempts = 0;
+  const game = new Game();
+  console.log(chalk.cyan(`\nI'm thinking of a number between ${game.min} and ${game.max}.`));
 
-  console.log("\nI'm thinking of a number between 1 and 100.");
+  while (true) {
+    const answer = await rl.question(chalk.bold("Your guess: "));
+    const guess = Number(answer);
 
-  while (guess !== secretNumber) {
-    const answer = await rl.question("Your guess: ");
-    guess = Number(answer);
-
-    if (Number.isNaN(guess) || guess < 1 || guess > 100) {
-      console.log("⚠️  Please enter a number between 1 and 100.");
+    if (!game.isValid(guess)) {
+      console.log(chalk.yellow(`⚠️  Please enter a number between ${game.min} and ${game.max}.`));
       continue;
     }
 
-    attempts++;
+    const result = game.check(guess);
 
-    if (guess < secretNumber) {
-      console.log("⬆️  Higher!");
-    } else if (guess > secretNumber) {
-      console.log("⬇️  Lower!");
+    if (result === "higher") {
+      console.log(chalk.blue("⬆️  Higher!"));
+    } else if (result === "lower") {
+      console.log(chalk.magenta("⬇️  Lower!"));
     } else {
-      console.log(`🎉 Correct! You found it in ${attempts} attempts.`);
+      console.log(chalk.green.bold(`🎉 Correct! You found it in ${game.attempts} attempts.`));
+      break;
     }
   }
 }
 
-console.log("🎯 Number Guessing Game");
+console.log(chalk.bold.cyan("🎯 Number Guessing Game"));
 
 let playAgain = true;
 
@@ -43,5 +62,5 @@ while (playAgain) {
   playAgain = answer.toLowerCase() === "y";
 }
 
-console.log("👋 Thanks for playing!");
+console.log(chalk.gray("👋 Thanks for playing!"));
 rl.close();
